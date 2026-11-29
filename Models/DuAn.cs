@@ -58,7 +58,6 @@ public class DuAn : IEntity, IKiemTraHopLe
         set => _tongVonDuToan = value;
     }
 
-    /// <summary>Mã chủ đầu tư của dự án (bắt buộc).</summary>
     public string MaChuDauTu
     {
         get => _maChuDauTu;
