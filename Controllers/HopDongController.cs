@@ -1,0 +1,185 @@
+using HeThongQuanLyDuAn.Enums;
+using HeThongQuanLyDuAn.Exceptions;
+using HeThongQuanLyDuAn.Interfaces;
+using HeThongQuanLyDuAn.Models;
+using HeThongQuanLyDuAn.Views;
+
+namespace HeThongQuanLyDuAn.Controllers;
+
+public class HopDongController
+{
+    private readonly HopDongView _view;
+    private readonly IRepository<HopDong> _hdRepo;
+    private readonly IRepository<DuAn> _duAnRepo;
+    private readonly IRepository<NhaThau> _ntRepo;
+
+    public HopDongController(
+        HopDongView view,
+        IRepository<HopDong> hdRepo,
+        IRepository<DuAn> duAnRepo,
+        IRepository<NhaThau> ntRepo)
+    {
+        _view = view;
+        _hdRepo = hdRepo;
+        _duAnRepo = duAnRepo;
+        _ntRepo = ntRepo;
+    }
+
+    public void XuLyMenu()
+    {
+        while (true)
+        {
+            _view.ShowMenu();
+            int chon = _view.ChonChucNang();
+            if (chon == 0) return;
+
+            try
+            {
+                switch (chon)
+                {
+                    case 1: ThemHopDong(); break;
+                    case 2: SuaHopDong(); break;
+                    case 3: XoaHopDong(); break;
+                    case 4: TimKiemHopDong(); break;
+                    case 5: _view.HienThiDanhSachHopDong(_hdRepo.GetAll()); break;
+                    case 6: KiemTraHetHan(); break;
+                }
+            }
+            catch (DomainValidationException ex)
+            {
+                _view.ShowError(ex.Message);
+            }
+
+            _view.DungManHinh();
+        }
+    }
+
+    public void ThemHopDong()
+    {
+        var hd = _view.NhapHopDongMoi();
+
+        var duAn = _duAnRepo.GetById(hd.MaDuAn)
+            ?? throw new DomainValidationException($"Dự án '{hd.MaDuAn}' không tồn tại.");
+
+        if (duAn.TrangThai is not (TrangThaiDuAn.PheDuyet or TrangThaiDuAn.DangThucHien))
+            throw new DuAnKhongHopLeException(
+                $"Dự án đang ở trạng thái {duAn.TrangThai}, chỉ được ký hợp đồng khi dự án đã phê duyệt hoặc đang thực hiện.");
+
+        if (_ntRepo.GetById(hd.MaNhaThau) == null)
+            throw new DomainValidationException($"Nhà thầu '{hd.MaNhaThau}' không tồn tại.");
+
+        decimal daKy = _hdRepo.GetAll()
+            .Where(h => string.Equals(h.MaDuAn, hd.MaDuAn, StringComparison.OrdinalIgnoreCase))
+            .Sum(h => h.GiaTriHopDong);
+
+        if (daKy + hd.GiaTriHopDong > duAn.TongVonDuToan)
+            throw new DomainValidationException(
+                $"Tổng giá trị hợp đồng ({daKy + hd.GiaTriHopDong:N0}) vượt tổng vốn dự toán của dự án ({duAn.TongVonDuToan:N0}).");
+
+        _hdRepo.Add(hd);
+        _view.ShowMessage("Đã ký và lưu hợp đồng.");
+    }
+
+    public void SuaHopDong()
+    {
+        string ma = _view.NhapMa("Mã hợp đồng cần sửa");
+        var hd = _hdRepo.GetById(ma)
+            ?? throw new DomainValidationException($"Không tìm thấy hợp đồng '{ma}'.");
+
+        _view.HienThiChiTietHopDong(hd);
+        _view.NhapThongTinSua(hd);
+
+        var duAn = _duAnRepo.GetById(hd.MaDuAn)
+            ?? throw new DomainValidationException($"Dự án '{hd.MaDuAn}' không tồn tại.");
+
+        if (duAn.TrangThai is TrangThaiDuAn.HoanThanh or TrangThaiDuAn.DongDuAn)
+            throw new DuAnKhongHopLeException(
+                "Dự án đã hoàn thành hoặc đã đóng, không được chỉnh sửa hợp đồng.");
+
+        if (_ntRepo.GetById(hd.MaNhaThau) == null)
+            throw new DomainValidationException($"Nhà thầu '{hd.MaNhaThau}' không tồn tại.");
+
+        decimal cacHopDongKhac = _hdRepo.GetAll()
+            .Where(h => string.Equals(h.MaDuAn, hd.MaDuAn, StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(h.Id, hd.Id, StringComparison.OrdinalIgnoreCase))
+            .Sum(h => h.GiaTriHopDong);
+
+        if (cacHopDongKhac + hd.GiaTriHopDong > duAn.TongVonDuToan)
+            throw new DomainValidationException(
+                $"Tổng giá trị hợp đồng ({cacHopDongKhac + hd.GiaTriHopDong:N0}) vượt tổng vốn dự toán của dự án ({duAn.TongVonDuToan:N0}).");
+
+        _hdRepo.Update(hd);
+        _view.ShowMessage("Đã cập nhật hợp đồng.");
+    }
+
+    public void XoaHopDong()
+    {
+        string ma = _view.NhapMa("Mã hợp đồng cần xóa");
+        var hd = _hdRepo.GetById(ma)
+            ?? throw new DomainValidationException($"Không tìm thấy hợp đồng '{ma}'.");
+
+        if (!_view.XacNhan($"Xóa hợp đồng '{hd.TenHopDong}'?"))
+        {
+            _view.ShowMessage("Đã hủy thao tác xóa.");
+            return;
+        }
+
+        _hdRepo.Delete(hd.Id);
+        _view.ShowMessage("Đã xóa hợp đồng.");
+    }
+
+    public void TimKiemHopDong()
+    {
+        int tieuChi = _view.ChonTieuChiTimKiem();
+        if (tieuChi == 0) return;
+
+        var tatCa = _hdRepo.GetAll();
+        List<HopDong> ketQua;
+
+        switch (tieuChi)
+        {
+            case 1:
+            {
+                string ma = _view.NhapTuKhoa("Mã hợp đồng");
+                ketQua = tatCa.Where(h =>
+                    string.Equals(h.Id, ma, StringComparison.OrdinalIgnoreCase)).ToList();
+                break;
+            }
+            case 2:
+            {
+                string maDuAn = _view.NhapTuKhoa("Mã dự án");
+                ketQua = tatCa.Where(h =>
+                    string.Equals(h.MaDuAn, maDuAn, StringComparison.OrdinalIgnoreCase)).ToList();
+                break;
+            }
+            default:
+            {
+                string maNhaThau = _view.NhapTuKhoa("Mã nhà thầu");
+                ketQua = tatCa.Where(h =>
+                    string.Equals(h.MaNhaThau, maNhaThau, StringComparison.OrdinalIgnoreCase)).ToList();
+                break;
+            }
+        }
+
+        _view.HienThiDanhSachHopDong(ketQua);
+    }
+
+    public void KiemTraHetHan()
+    {
+        const int soNgayCanhBao = 30; 
+
+        var homNay = DateTime.Today;
+        var canhBao = _hdRepo.GetAll()
+            .Where(h => h.NgayHetHan.Date <= homNay.AddDays(soNgayCanhBao))
+            .OrderBy(h => h.NgayHetHan)
+            .ToList();
+
+        if (canhBao.Count == 0)
+        {
+            _view.ShowMessage("Không có hợp đồng nào đã hết hạn hoặc sắp hết hạn.");
+            return;
+        }
+
+        _view.HienThiDanhSachCanhBao(canhBao, homNay);
+    }
+}
