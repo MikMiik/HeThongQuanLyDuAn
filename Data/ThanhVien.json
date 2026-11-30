@@ -1,0 +1,14 @@
+[
+  {
+    "Id": "TV01",
+    "MaPhongBan": "PB01",
+    "HoTen": "Trần Hoàng Đức Linh",
+    "SoDienThoai": "0912345678"
+  },
+  {
+    "Id": "TV02",
+    "MaPhongBan": "PB02",
+    "HoTen": "Phạm Văn Minh",
+    "SoDienThoai": "0987654321"
+  }
+]

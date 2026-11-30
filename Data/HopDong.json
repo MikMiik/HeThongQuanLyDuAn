@@ -1,0 +1,20 @@
+[
+  {
+    "Id": "HD01",
+    "MaDuAn": "DA01",
+    "MaNhaThau": "NT01",
+    "TenHopDong": "Gói thầu XL01: Thi công nền mặt đường",
+    "GiaTriHopDong": 30000000000,
+    "NgayKy": "2025-02-01T00:00:00",
+    "NgayHetHan": "2026-10-31T00:00:00"
+  },
+  {
+    "Id": "HD02",
+    "MaDuAn": "DA02",
+    "MaNhaThau": "NT02",
+    "TenHopDong": "Gói thầu XL02: Thi công khối nhà học 4 tầng",
+    "GiaTriHopDong": 20000000000,
+    "NgayKy": "2025-04-01T00:00:00",
+    "NgayHetHan": "2026-08-31T00:00:00"
+  }
+]

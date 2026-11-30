@@ -1,0 +1,12 @@
+[
+  {
+    "Id": "GN01",
+    "MaHopDong": "HD01",
+    "MaKeHoachVon": "KHV01",
+    "SoTienGiaiNgan": 12000000000,
+    "PhuongThucTT": "ChuyenKhoanKhoBac",
+    "TrangThai": "ThanhCong",
+    "NoiDung": "Thanh toán đợt 1 hạng mục HM01",
+    "NgayGiaiNgan": "2025-06-01T00:00:00"
+  }
+]

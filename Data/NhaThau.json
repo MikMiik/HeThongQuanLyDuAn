@@ -1,0 +1,22 @@
+[
+  {
+    "Id": "NT01",
+    "MaSoThue": "0109998881",
+    "TenDoiTac": "Công ty CP Xây dựng Cầu đường Thăng Long",
+    "DiaChi": "120 Cầu Giấy, Hà Nội",
+    "SoDienThoai": "02437651111",
+    "Email": "contact@thanglong.vn",
+    "NguoiDaiDien": "Lê Minh Cường",
+    "LinhVuc": "Hạ tầng giao thông"
+  },
+  {
+    "Id": "NT02",
+    "MaSoThue": "0109998882",
+    "TenDoiTac": "Tổng công ty Xây dựng Sông Đà",
+    "DiaChi": "493 Nguyễn Trãi, Hà Nội",
+    "SoDienThoai": "02435522222",
+    "Email": "info@songda.vn",
+    "NguoiDaiDien": "Phạm Quốc Dũng",
+    "LinhVuc": "Xây dựng dân dụng & công nghiệp"
+  }
+]

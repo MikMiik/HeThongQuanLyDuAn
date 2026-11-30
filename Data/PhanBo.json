@@ -1,0 +1,16 @@
+[
+  {
+    "Id": "PBDA01",
+    "MaDuAn": "DA01",
+    "MaThanhVien": "TV01",
+    "VaiTro": "TruongBan",
+    "NgayBatDau": "2025-01-05T00:00:00"
+  },
+  {
+    "Id": "PBDA02",
+    "MaDuAn": "DA01",
+    "MaThanhVien": "TV02",
+    "VaiTro": "GiamSatKyThuat",
+    "NgayBatDau": "2025-01-10T00:00:00"
+  }
+]
