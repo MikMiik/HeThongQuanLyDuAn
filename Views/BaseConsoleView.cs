@@ -1,5 +1,6 @@
 using System.Globalization;
 using HeThongQuanLyDuAn.Interfaces;
+using Spectre.Console;
 
 namespace HeThongQuanLyDuAn.Views;
 
@@ -9,29 +10,29 @@ public abstract class BaseConsoleView : IView
 
     public abstract void ShowMenu();
 
-
     public virtual void ShowMessage(string msg)
     {
-        WriteColor(msg, ConsoleColor.Green);
+        AnsiConsole.MarkupLine($"[green]{Markup.Escape(msg)}[/]");
     }
 
     public virtual void ShowError(string err)
     {
-        WriteColor("[LỖI] " + err, ConsoleColor.Red);
+        AnsiConsole.MarkupLine($"[red][[LỖI]] {Markup.Escape(err)}[/]");
     }
 
     protected void ShowWarning(string msg)
     {
-        WriteColor("[CẢNH BÁO] " + msg, ConsoleColor.Yellow);
+        AnsiConsole.MarkupLine($"[yellow][[CẢNH BÁO]] {Markup.Escape(msg)}[/]");
     }
 
     protected void ShowTitle(string title)
     {
-        Console.WriteLine();
-        string line = new string('=', Math.Max(title.Length + 4, 40));
-        WriteColor(line, ConsoleColor.Cyan);
-        WriteColor("  " + title.ToUpper(), ConsoleColor.Cyan);
-        WriteColor(line, ConsoleColor.Cyan);
+        AnsiConsole.WriteLine();
+        var rule = new Rule($"[bold cyan]{Markup.Escape(title.ToUpper())}[/]")
+        {
+            Justification = Justify.Left
+        };
+        AnsiConsole.Write(rule);
     }
 
 
@@ -117,37 +118,26 @@ public abstract class BaseConsoleView : IView
             return;
         }
 
-        int[] widths = headers.Select(h => h.Length).ToArray();
-        foreach (var row in rows)
-            for (int i = 0; i < headers.Length && i < row.Length; i++)
-                widths[i] = Math.Max(widths[i], (row[i] ?? string.Empty).Length);
+        var table = new Table()
+            .Border(TableBorder.Rounded)
+            .BorderColor(Color.Grey);
 
-        string separator = "+" + string.Join("+", widths.Select(w => new string('-', w + 2))) + "+";
-
-        Console.WriteLine(separator);
-        Console.WriteLine(FormatRow(headers, widths));
-        Console.WriteLine(separator);
-        foreach (var row in rows)
-            Console.WriteLine(FormatRow(row, widths));
-        Console.WriteLine(separator);
-    }
-
-    private static string FormatRow(string[] cells, int[] widths)
-    {
-        var parts = new string[widths.Length];
-        for (int i = 0; i < widths.Length; i++)
+        foreach (string header in headers)
         {
-            string cell = i < cells.Length ? (cells[i] ?? string.Empty) : string.Empty;
-            parts[i] = " " + cell.PadRight(widths[i]) + " ";
+            table.AddColumn(new TableColumn($"[bold cyan]{Markup.Escape(header)}[/]"));
         }
-        return "|" + string.Join("|", parts) + "|";
-    }
 
-    private static void WriteColor(string text, ConsoleColor color)
-    {
-        var old = Console.ForegroundColor;
-        Console.ForegroundColor = color;
-        Console.WriteLine(text);
-        Console.ForegroundColor = old;
+        foreach (var row in rows)
+        {
+            var cells = new string[headers.Length];
+            for (int i = 0; i < headers.Length; i++)
+            {
+                string val = i < row.Length ? (row[i] ?? string.Empty) : string.Empty;
+                cells[i] = Markup.Escape(val);
+            }
+            table.AddRow(cells);
+        }
+
+        AnsiConsole.Write(table);
     }
 }
