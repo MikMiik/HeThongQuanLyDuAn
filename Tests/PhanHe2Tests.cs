@@ -3,189 +3,144 @@ using HeThongQuanLyDuAn.Exceptions;
 using HeThongQuanLyDuAn.Models;
 using HeThongQuanLyDuAn.Repositories;
 using HeThongQuanLyDuAn.Services;
-using Xunit;
 
 namespace HeThongQuanLyDuAn.Tests;
 
-public class PhanHe2Tests : IDisposable
+public static class PhanHe2Tests
 {
-    private readonly string _tempDir;
-
-    public PhanHe2Tests()
+    public static void RunAll(TestRunner runner)
     {
-        _tempDir = Path.Combine(Path.GetTempPath(), "QLDA_Tests_" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(_tempDir);
-    }
-
-    public void Dispose()
-    {
-        if (Directory.Exists(_tempDir))
-            Directory.Delete(_tempDir, recursive: true);
-    }
-
-    [Fact]
-    public void HangMuc_TinhThanhTien_TraVeDungGiaTri()
-    {
-        var hm = new HangMuc
+        runner.Run("UT-11", "HangMuc_TinhThanhTien_TraVeDungGiaTri", () =>
         {
-            Id = "HM01",
-            MaHopDong = "HD01",
-            TenHangMuc = "Đào đất",
-            KhoiLuongDuToan = 100m,
-            DonGiaDuToan = 250000m
-        };
+            var hm = new HangMuc
+            {
+                Id = "HM01", MaHopDong = "HD01", TenHangMuc = "Đào đất",
+                KhoiLuongDuToan = 100m, DonGiaDuToan = 250_000m
+            };
+            TestRunner.AssertEqual(25_000_000m, hm.ThanhTien);
+        });
 
-        Assert.Equal(25000000m, hm.ThanhTien);
-    }
-
-    [Fact]
-    public void HangMuc_Validate_KhoiLuongAm_NemDomainValidationException()
-    {
-        var hm = new HangMuc
+        runner.Run("UT-12", "HangMuc_Validate_KhoiLuongAm_NemDomainValidation", () =>
         {
-            Id = "HM01",
-            MaHopDong = "HD01",
-            TenHangMuc = "Đào đất",
-            KhoiLuongDuToan = -5m,
-            DonGiaDuToan = 100000m
-        };
+            var hm = new HangMuc
+            {
+                Id = "HM01", MaHopDong = "HD01", TenHangMuc = "Đào đất",
+                KhoiLuongDuToan = -5m, DonGiaDuToan = 100_000m
+            };
+            TestRunner.AssertThrows<DomainValidationException>(() => hm.Validate());
+        });
 
-        Assert.Throws<DomainValidationException>(() => hm.Validate());
-    }
-
-    [Fact]
-    public void NhatKy_Validate_NoiDungRong_NemDomainValidationException()
-    {
-        var nk = new NhatKy
+        runner.Run("UT-13", "NhatKy_Validate_NoiDungRong_NemDomainValidation", () =>
         {
-            Id = "NK01",
-            MaHangMuc = "HM01",
-            NgayGhi = DateTime.Today,
-            NoiDung = "   "
-        };
+            var nk = new NhatKy { Id = "NK01", MaHangMuc = "HM01", NgayGhi = DateTime.Today, NoiDung = "   " };
+            TestRunner.AssertThrows<DomainValidationException>(() => nk.Validate());
+        });
 
-        Assert.Throws<DomainValidationException>(() => nk.Validate());
-    }
-
-    [Fact]
-    public void NghiemThu_Validate_HaoHutAm_NemDomainValidationException()
-    {
-        var nt = new NghiemThu
+        runner.Run("UT-14", "NghiemThu_Validate_HaoHutAm_NemDomainValidation", () =>
         {
-            Id = "NT01",
-            MaHangMuc = "HM01",
-            NgayNghiemThu = DateTime.Today,
-            KhoiLuongNT = 10m,
-            HaoHut = -1m,
-            KetQua = KetQuaNghiemThu.Dat
-        };
+            var nt = new NghiemThu
+            {
+                Id = "NT01", MaHangMuc = "HM01", NgayNghiemThu = DateTime.Today,
+                KhoiLuongNT = 10m, HaoHut = -1m, KetQua = KetQuaNghiemThu.Dat
+            };
+            TestRunner.AssertThrows<DomainValidationException>(() => nt.Validate());
+        });
 
-        Assert.Throws<DomainValidationException>(() => nt.Validate());
-    }
-
-    [Fact]
-    public void KeHoachVon_Validate_NamKhongHopLe_NemDomainValidationException()
-    {
-        var khv = new KeHoachVon
+        runner.Run("UT-15", "KeHoachVon_Validate_NamKhongHopLe_NemDomainValidation", () =>
         {
-            Id = "KHV01",
-            MaDuAn = "DA01",
-            Nam = 1990,
-            SoVonPhanBo = 1000000m
-        };
+            var khv = new KeHoachVon { Id = "KHV01", MaDuAn = "DA01", Nam = 1990, SoVonPhanBo = 1_000_000m };
+            TestRunner.AssertThrows<DomainValidationException>(() => khv.Validate());
+        });
 
-        Assert.Throws<DomainValidationException>(() => khv.Validate());
-    }
-
-    [Fact]
-    public void GiaiNgan_Validate_SoTienBangKhong_NemDomainValidationException()
-    {
-        var gn = new GiaiNgan
+        runner.Run("UT-16", "GiaiNgan_Validate_SoTienBangKhong_NemDomainValidation", () =>
         {
-            Id = "GN01",
-            MaHopDong = "HD01",
-            MaKeHoachVon = "KHV01",
-            SoTienGiaiNgan = 0m,
-            NgayGiaiNgan = DateTime.Today
-        };
+            var gn = new GiaiNgan
+            {
+                Id = "GN01", MaHopDong = "HD01", MaKeHoachVon = "KHV01",
+                SoTienGiaiNgan = 0m, NgayGiaiNgan = DateTime.Today
+            };
+            TestRunner.AssertThrows<DomainValidationException>(() => gn.Validate());
+        });
 
-        Assert.Throws<DomainValidationException>(() => gn.Validate());
+        runner.Run("UT-17", "JsonRepository_AddTrungIdKhongPhanBietHoaThuong_NemDuLieuTrungLap", () =>
+            VoiThuMucTam(dir =>
+            {
+                var repo = new JsonRepository<KeHoachVon>(dir);
+                repo.Add(new KeHoachVon { Id = "KHV01", MaDuAn = "DA01", Nam = 2025, SoVonPhanBo = 1000m });
+                TestRunner.AssertThrows<DuLieuTrungLapException>(() =>
+                    repo.Add(new KeHoachVon { Id = "khv01", MaDuAn = "DA01", Nam = 2026, SoVonPhanBo = 2000m }));
+            }));
+
+        runner.Run("UT-18", "BaoCaoService_ThongKeVonChuDauTu_TinhDungTongVon", () =>
+            VoiThuMucTam(dir =>
+            {
+                var bang = TaoBaoCaoServiceVoiDuLieuMau(dir).ThongKeVonChuDauTu();
+                TestRunner.AssertEqual(1, bang.Rows.Count);
+                TestRunner.AssertEqual("2", bang.Rows[0][2]);
+                TestRunner.AssertEqual("3,000,000", bang.Rows[0][3]);
+            }));
+
+        runner.Run("UT-19", "BaoCaoService_DanhSachHangMucKhongDat_LocDungKetQua", () =>
+            VoiThuMucTam(dir =>
+            {
+                var bang = TaoBaoCaoServiceVoiDuLieuMau(dir).DanhSachHangMucKhongDat();
+                TestRunner.AssertEqual(1, bang.Rows.Count);
+                TestRunner.AssertEqual("NT02", bang.Rows[0][0]);
+            }));
+
+        runner.Run("UT-20", "BaoCaoService_ThongKeGiaiNganTheoQuy_ChiTinhGiaoDichThanhCong", () =>
+            VoiThuMucTam(dir =>
+            {
+                var bang = TaoBaoCaoServiceVoiDuLieuMau(dir).ThongKeGiaiNganTheoQuy();
+                TestRunner.AssertEqual(1, bang.Rows.Count);
+                TestRunner.AssertEqual("Q2", bang.Rows[0][1]);
+                TestRunner.AssertEqual("400,000", bang.Rows[0][3]);
+            }));
+
+        runner.Run("UT-21", "BaoCaoService_TyLeHoanThanhNhaThau_TinhDungTyLe", () =>
+            VoiThuMucTam(dir =>
+            {
+                var bang = TaoBaoCaoServiceVoiDuLieuMau(dir).TyLeHoanThanhNhaThau();
+                TestRunner.AssertEqual(1, bang.Rows.Count);
+                TestRunner.AssertEqual("1/2", bang.Rows[0][3]);
+                TestRunner.AssertEqual("50.0%", bang.Rows[0][4]);
+            }));
+
+        runner.Run("UT-22", "BaoCaoService_TienDoGiaiNganDuAn_VaCanhBaoHopDongQuaHan", () =>
+            VoiThuMucTam(dir =>
+            {
+                var service = TaoBaoCaoServiceVoiDuLieuMau(dir);
+                var tienDo = service.TienDoGiaiNganDuAn();
+                var canhBao = service.CanhBaoHopDongQuaHan();
+                TestRunner.AssertEqual(2, tienDo.Rows.Count);
+                TestRunner.AssertEqual(1, canhBao.Rows.Count);
+                TestRunner.AssertEqual("HD01", canhBao.Rows[0][0]);
+            }));
     }
 
-    [Fact]
-    public void JsonRepository_AddTrungIdKhongPhanBietHoaThuong_NemDuLieuTrungLapException()
+    private static void VoiThuMucTam(Action<string> action)
     {
-        var repo = new JsonRepository<KeHoachVon>(_tempDir);
-        repo.Add(new KeHoachVon { Id = "KHV01", MaDuAn = "DA01", Nam = 2025, SoVonPhanBo = 1000m });
-
-        Assert.Throws<DuLieuTrungLapException>(() =>
-            repo.Add(new KeHoachVon { Id = "khv01", MaDuAn = "DA01", Nam = 2026, SoVonPhanBo = 2000m }));
+        string dir = Path.Combine(Path.GetTempPath(), "QLDA_P2_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            action(dir);
+        }
+        finally
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        }
     }
 
-    [Fact]
-    public void BaoCaoService_ThongKeVonChuDauTu_TinhDungTongVon()
+    private static BaoCaoService TaoBaoCaoServiceVoiDuLieuMau(string dir)
     {
-        var service = TaoBaoCaoServiceVoiDuLieuMau();
-        var bang = service.ThongKeVonChuDauTu();
-
-        Assert.Single(bang.Rows);
-        Assert.Equal("2", bang.Rows[0][2]);
-        Assert.Equal("3,000,000", bang.Rows[0][3]);
-    }
-
-    [Fact]
-    public void BaoCaoService_DanhSachHangMucKhongDat_LocDungKetQua()
-    {
-        var service = TaoBaoCaoServiceVoiDuLieuMau();
-        var bang = service.DanhSachHangMucKhongDat();
-
-        Assert.Single(bang.Rows);
-        Assert.Equal("NT02", bang.Rows[0][0]);
-    }
-
-    [Fact]
-    public void BaoCaoService_ThongKeGiaiNganTheoQuy_ChiTinhGiaoDichThanhCong()
-    {
-        var service = TaoBaoCaoServiceVoiDuLieuMau();
-        var bang = service.ThongKeGiaiNganTheoQuy();
-
-        Assert.Single(bang.Rows);
-        Assert.Equal("Q2", bang.Rows[0][1]);
-        Assert.Equal("400,000", bang.Rows[0][3]);
-    }
-
-    [Fact]
-    public void BaoCaoService_TyLeHoanThanhNhaThau_TinhDungTyLe()
-    {
-        var service = TaoBaoCaoServiceVoiDuLieuMau();
-        var bang = service.TyLeHoanThanhNhaThau();
-
-        Assert.Single(bang.Rows);
-        Assert.Equal("1/2", bang.Rows[0][3]);
-        Assert.Equal("50.0%", bang.Rows[0][4]);
-    }
-
-    [Fact]
-    public void BaoCaoService_TienDoGiaiNganDuAn_VaCanhBaoHopDongQuaHan()
-    {
-        var service = TaoBaoCaoServiceVoiDuLieuMau();
-        var tienDo = service.TienDoGiaiNganDuAn();
-        var canhBao = service.CanhBaoHopDongQuaHan();
-
-        Assert.Equal(2, tienDo.Rows.Count);
-        Assert.Single(canhBao.Rows);
-        Assert.Equal("HD01", canhBao.Rows[0][0]);
-    }
-
-    private BaoCaoService TaoBaoCaoServiceVoiDuLieuMau()
-    {
-        var cdtRepo = new JsonRepository<ChuDauTu>(_tempDir);
-        var ntRepo = new JsonRepository<NhaThau>(_tempDir);
-        var duAnRepo = new JsonRepository<DuAn>(_tempDir);
-        var hdRepo = new JsonRepository<HopDong>(_tempDir);
-        var hmRepo = new JsonRepository<HangMuc>(_tempDir);
-        var nghiemThuRepo = new JsonRepository<NghiemThu>(_tempDir);
-        var gnRepo = new JsonRepository<GiaiNgan>(_tempDir);
+        var cdtRepo = new JsonRepository<ChuDauTu>(dir);
+        var ntRepo = new JsonRepository<NhaThau>(dir);
+        var duAnRepo = new JsonRepository<DuAn>(dir);
+        var hdRepo = new JsonRepository<HopDong>(dir);
+        var hmRepo = new JsonRepository<HangMuc>(dir);
+        var nghiemThuRepo = new JsonRepository<NghiemThu>(dir);
+        var gnRepo = new JsonRepository<GiaiNgan>(dir);
 
         cdtRepo.Add(new ChuDauTu { Id = "CDT01", MaSoThue = "0101", TenDoiTac = "Ban QLDA" });
         ntRepo.Add(new NhaThau { Id = "NT01", MaSoThue = "0202", TenDoiTac = "Nhà thầu A", LinhVuc = "Giao thông" });
@@ -194,30 +149,30 @@ public class PhanHe2Tests : IDisposable
         {
             Id = "DA01", TenDuAn = "Dự án 1", MaChuDauTu = "CDT01", MaPhong = "PB01",
             NgayBatDau = DateTime.Today.AddDays(-100), NgayKetThuc = DateTime.Today.AddDays(100),
-            TongVonDuToan = 1000000m, TrangThai = TrangThaiDuAn.DangThucHien
+            TongVonDuToan = 1_000_000m, TrangThai = TrangThaiDuAn.DangThucHien
         });
         duAnRepo.Add(new DuAn
         {
             Id = "DA02", TenDuAn = "Dự án 2", MaChuDauTu = "CDT01", MaPhong = "PB01",
             NgayBatDau = DateTime.Today.AddDays(-50), NgayKetThuc = DateTime.Today.AddDays(150),
-            TongVonDuToan = 2000000m, TrangThai = TrangThaiDuAn.PheDuyet
+            TongVonDuToan = 2_000_000m, TrangThai = TrangThaiDuAn.PheDuyet
         });
 
         hdRepo.Add(new HopDong
         {
             Id = "HD01", MaDuAn = "DA01", MaNhaThau = "NT01", TenHopDong = "HĐ 1",
-            GiaTriHopDong = 800000m, NgayKy = DateTime.Today.AddDays(-60), NgayHetHan = DateTime.Today.AddDays(10)
+            GiaTriHopDong = 800_000m, NgayKy = DateTime.Today.AddDays(-60), NgayHetHan = DateTime.Today.AddDays(10)
         });
 
         hmRepo.Add(new HangMuc
         {
             Id = "HM01", MaHopDong = "HD01", TenHangMuc = "HM 1",
-            KhoiLuongDuToan = 10m, DonGiaDuToan = 40000m, TrangThai = TrangThaiHangMuc.HoanThanh
+            KhoiLuongDuToan = 10m, DonGiaDuToan = 40_000m, TrangThai = TrangThaiHangMuc.HoanThanh
         });
         hmRepo.Add(new HangMuc
         {
             Id = "HM02", MaHopDong = "HD01", TenHangMuc = "HM 2",
-            KhoiLuongDuToan = 10m, DonGiaDuToan = 40000m, TrangThai = TrangThaiHangMuc.DangThiCong
+            KhoiLuongDuToan = 10m, DonGiaDuToan = 40_000m, TrangThai = TrangThaiHangMuc.DangThiCong
         });
 
         nghiemThuRepo.Add(new NghiemThu
@@ -234,13 +189,13 @@ public class PhanHe2Tests : IDisposable
         gnRepo.Add(new GiaiNgan
         {
             Id = "GN01", MaHopDong = "HD01", MaKeHoachVon = "KHV01",
-            SoTienGiaiNgan = 400000m, NgayGiaiNgan = new DateTime(2025, 5, 15),
+            SoTienGiaiNgan = 400_000m, NgayGiaiNgan = new DateTime(2025, 5, 15),
             TrangThai = TrangThaiGiaiNgan.ThanhCong
         });
         gnRepo.Add(new GiaiNgan
         {
             Id = "GN02", MaHopDong = "HD01", MaKeHoachVon = "KHV01",
-            SoTienGiaiNgan = 100000m, NgayGiaiNgan = new DateTime(2025, 5, 20),
+            SoTienGiaiNgan = 100_000m, NgayGiaiNgan = new DateTime(2025, 5, 20),
             TrangThai = TrangThaiGiaiNgan.GiaoDichLoi
         });
 

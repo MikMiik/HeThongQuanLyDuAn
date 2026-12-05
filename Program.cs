@@ -1,4 +1,5 @@
-﻿using System.Text;
+using System.Text;
+using System.Text.Json;
 using HeThongQuanLyDuAn.Controllers;
 using HeThongQuanLyDuAn.Models;
 using HeThongQuanLyDuAn.Repositories;
@@ -8,9 +9,31 @@ using HeThongQuanLyDuAn.Views;
 Console.OutputEncoding = Encoding.UTF8;
 Console.InputEncoding = Encoding.UTF8;
 
-string dataFolder = Directory.Exists("Data")
-    ? "Data"
-    : Path.Combine(AppContext.BaseDirectory, "Data");
+string configuredDataDir = "Data";
+string configPath = File.Exists("appsettings.json")
+    ? "appsettings.json"
+    : Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+
+if (File.Exists(configPath))
+{
+    try
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(configPath));
+        if (doc.RootElement.TryGetProperty("DataDirectory", out var prop) &&
+            !string.IsNullOrWhiteSpace(prop.GetString()))
+        {
+            configuredDataDir = prop.GetString()!.Trim();
+        }
+    }
+    catch
+    {
+        configuredDataDir = "Data";
+    }
+}
+
+string dataFolder = Directory.Exists(configuredDataDir)
+    ? configuredDataDir
+    : Path.Combine(AppContext.BaseDirectory, configuredDataDir);
 
 var chuDauTuRepo = new JsonRepository<ChuDauTu>(dataFolder);
 var nhaThauRepo = new JsonRepository<NhaThau>(dataFolder);
