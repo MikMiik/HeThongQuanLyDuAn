@@ -1,0 +1,26 @@
+[
+  {
+    "Id": "HM01",
+    "MaHopDong": "HD01",
+    "TenHangMuc": "Đào đắp nền đường K95",
+    "KhoiLuongDuToan": 10000,
+    "DonGiaDuToan": 1200000,
+    "TrangThai": "HoanThanh"
+  },
+  {
+    "Id": "HM02",
+    "MaHopDong": "HD01",
+    "TenHangMuc": "Rải thảm bê tông nhựa nóng",
+    "KhoiLuongDuToan": 5000,
+    "DonGiaDuToan": 3000000,
+    "TrangThai": "DangThiCong"
+  },
+  {
+    "Id": "HM03",
+    "MaHopDong": "HD02",
+    "TenHangMuc": "Thi công phần móng cọc",
+    "KhoiLuongDuToan": 2000,
+    "DonGiaDuToan": 4000000,
+    "TrangThai": "DangThiCong"
+  }
+]

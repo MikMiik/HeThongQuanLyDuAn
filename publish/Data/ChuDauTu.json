@@ -1,0 +1,20 @@
+[
+  {
+    "Id": "CDT01",
+    "MaSoThue": "0101234567",
+    "TenDoiTac": "Ban QLDA Giao thông Hà Nội",
+    "DiaChi": "Số 10 Nguyễn Trãi, Thanh Xuân, Hà Nội",
+    "SoDienThoai": "02438551234",
+    "Email": "bqlgt@hanoi.gov.vn",
+    "NguoiDaiDien": "Nguyễn Văn An"
+  },
+  {
+    "Id": "CDT02",
+    "MaSoThue": "0107654321",
+    "TenDoiTac": "Sở Xây dựng Hà Nội",
+    "DiaChi": "52 Lê Đại Hành, Hai Bà Trưng, Hà Nội",
+    "SoDienThoai": "02439765432",
+    "Email": "sxd@hanoi.gov.vn",
+    "NguoiDaiDien": "Trần Thị Bình"
+  }
+]

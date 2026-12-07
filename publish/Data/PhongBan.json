@@ -1,0 +1,12 @@
+[
+  {
+    "Id": "PB01",
+    "TenPhong": "Phòng Quản lý Dự án 1",
+    "TruongPhongId": "TV01"
+  },
+  {
+    "Id": "PB02",
+    "TenPhong": "Phòng Kỹ thuật & Giám sát",
+    "TruongPhongId": "TV02"
+  }
+]

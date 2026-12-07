@@ -1,0 +1,14 @@
+[
+  {
+    "Id": "KHV01",
+    "MaDuAn": "DA01",
+    "Nam": 2025,
+    "SoVonPhanBo": 25000000000
+  },
+  {
+    "Id": "KHV02",
+    "MaDuAn": "DA02",
+    "Nam": 2025,
+    "SoVonPhanBo": 12000000000
+  }
+]
