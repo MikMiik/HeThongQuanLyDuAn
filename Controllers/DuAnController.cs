@@ -88,6 +88,10 @@ public class DuAnController
 
     public void ThemDuAn()
     {
+        HienThiThamChieuChuDauTu();
+        HienThiThamChieuPhongBan();
+        HienThiThamChieuDuAn("Danh sách dự án hiện có (tránh trùng mã)");
+
         var duAn = _view.NhapDuAnMoi();
         duAn.TrangThai = DeXuat;
         KiemTraThamChieu(duAn);
@@ -97,12 +101,15 @@ public class DuAnController
 
     public void SuaDuAn()
     {
+        HienThiThamChieuDuAn("Danh sách dự án hiện có");
         var duAn = LayDuAn(_view.NhapMa("Mã dự án cần sửa"));
 
         if (duAn.TrangThai is HoanThanh or DongDuAn)
             throw new DuAnKhongHopLeException("Dự án đã hoàn thành hoặc đã đóng, không được chỉnh sửa.");
 
         _view.HienThiChiTietDuAn(duAn);
+        HienThiThamChieuChuDauTu();
+        HienThiThamChieuPhongBan();
         _view.NhapThongTinSua(duAn);
         KiemTraThamChieu(duAn);
         _duAnRepo.Update(duAn);
@@ -111,6 +118,7 @@ public class DuAnController
 
     public void XoaDuAn()
     {
+        HienThiThamChieuDuAn("Danh sách dự án hiện có");
         var duAn = LayDuAn(_view.NhapMa("Mã dự án cần xóa"));
 
         if (_phanBoRepo.GetAll().Any(p => SameId(p.MaDuAn, duAn.Id)))
@@ -138,6 +146,7 @@ public class DuAnController
         switch (tieuChi)
         {
             case 1:
+                HienThiThamChieuDuAn("Danh sách dự án hiện có");
                 string ma = _view.NhapTuKhoa("Mã dự án");
                 ketQua = tatCa.Where(d => SameId(d.Id, ma)).ToList();
                 break;
@@ -147,6 +156,7 @@ public class DuAnController
                     d.TenDuAn.Contains(ten, StringComparison.OrdinalIgnoreCase)).ToList();
                 break;
             case 3:
+                HienThiThamChieuChuDauTu();
                 string maCdt = _view.NhapTuKhoa("Mã chủ đầu tư");
                 ketQua = tatCa.Where(d => SameId(d.MaChuDauTu, maCdt)).ToList();
                 break;
@@ -166,6 +176,7 @@ public class DuAnController
 
     public void PheDuyetDuAn()
     {
+        HienThiThamChieuDuAn("Danh sách dự án hiện có");
         var duAn = LayDuAn(_view.NhapMa("Mã dự án cần chuyển trạng thái"));
         var cacBuocTiep = LuongChuyen[duAn.TrangThai];
 
@@ -207,6 +218,7 @@ public class DuAnController
 
     private void ThemChuDauTu()
     {
+        HienThiThamChieuChuDauTu();
         var moi = _view.NhapChuDauTu();
         KiemTraTrungMaSoThue(_cdtRepo.GetAll(), moi.MaSoThue);
         _cdtRepo.Add(moi);
@@ -215,6 +227,7 @@ public class DuAnController
 
     private void ThemNhaThau()
     {
+        HienThiThamChieuNhaThau();
         var moi = _view.NhapNhaThau();
         KiemTraTrungMaSoThue(_ntRepo.GetAll(), moi.MaSoThue);
         _ntRepo.Add(moi);
@@ -223,6 +236,7 @@ public class DuAnController
 
     private void XoaChuDauTu()
     {
+        HienThiThamChieuChuDauTu();
         string ma = _view.NhapMa("Mã chủ đầu tư cần xóa");
 
         if (_duAnRepo.GetAll().Any(d => SameId(d.MaChuDauTu, ma)))
@@ -237,6 +251,7 @@ public class DuAnController
 
     private void XoaNhaThau()
     {
+        HienThiThamChieuNhaThau();
         string ma = _view.NhapMa("Mã nhà thầu cần xóa");
 
 
@@ -244,6 +259,45 @@ public class DuAnController
             throw new DomainValidationException($"Không tìm thấy nhà thầu có mã '{ma}'.");
 
         _view.ShowMessage("Đã xóa nhà thầu.");
+    }
+
+    private void HienThiThamChieuDuAn(string tieuDe)
+    {
+        var rows = _duAnRepo.GetAll()
+            .Select(d => new[]
+            {
+                d.Id,
+                d.TenDuAn,
+                d.TrangThai.ToString(),
+                $"{d.NgayBatDau:dd/MM/yyyy} - {d.NgayKetThuc:dd/MM/yyyy}",
+                $"{d.TongVonDuToan:N0}"
+            })
+            .ToList();
+        _view.HienThiBangThamChieu(tieuDe, ["Mã DA", "Tên dự án", "Trạng thái", "Thời gian", "Tổng vốn"], rows);
+    }
+
+    private void HienThiThamChieuChuDauTu()
+    {
+        var rows = _cdtRepo.GetAll()
+            .Select(c => new[] { c.Id, c.TenDoiTac, c.MaSoThue })
+            .ToList();
+        _view.HienThiBangThamChieu("Danh sách chủ đầu tư", ["Mã CĐT", "Tên chủ đầu tư", "Mã số thuế"], rows);
+    }
+
+    private void HienThiThamChieuNhaThau()
+    {
+        var rows = _ntRepo.GetAll()
+            .Select(n => new[] { n.Id, n.TenDoiTac, n.MaSoThue, n.LinhVuc })
+            .ToList();
+        _view.HienThiBangThamChieu("Danh sách nhà thầu", ["Mã NT", "Tên nhà thầu", "Mã số thuế", "Lĩnh vực"], rows);
+    }
+
+    private void HienThiThamChieuPhongBan()
+    {
+        var rows = _pbRepo.GetAll()
+            .Select(p => new[] { p.Id, p.TenPhong })
+            .ToList();
+        _view.HienThiBangThamChieu("Danh sách phòng ban", ["Mã PB", "Tên phòng ban"], rows);
     }
 
     private DuAn LayDuAn(string ma)

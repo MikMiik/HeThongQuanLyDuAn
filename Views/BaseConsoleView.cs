@@ -140,4 +140,10 @@ public abstract class BaseConsoleView : IView
 
         AnsiConsole.Write(table);
     }
+
+    public void HienThiBangThamChieu(string tieuDe, string[] headers, List<string[]> rows)
+    {
+        ShowTitle(tieuDe);
+        ShowTable(headers, rows);
+    }
 }

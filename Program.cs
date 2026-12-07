@@ -61,7 +61,7 @@ var duAnCtrl = new DuAnController(
     new DuAnView(), duAnRepo, chuDauTuRepo, nhaThauRepo, phongBanRepo, phanBoRepo);
 
 var nhanSuCtrl = new NhanSuController(
-    new NhanSuView(), phongBanRepo, thanhVienRepo, phanBoRepo);
+    new NhanSuView(), phongBanRepo, thanhVienRepo, phanBoRepo, duAnRepo);
 
 var hopDongCtrl = new HopDongController(
     new HopDongView(), hopDongRepo, duAnRepo, nhaThauRepo);

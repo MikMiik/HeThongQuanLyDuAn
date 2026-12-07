@@ -64,6 +64,9 @@ public class ThiCongController
 
     public void ThemHangMuc()
     {
+        HienThiThamChieuHopDong();
+        HienThiThamChieuHangMuc("Danh sách hạng mục hiện có (tránh trùng mã)", baoGomNghiemThu: false);
+
         var hm = _view.NhapHangMucMoi();
 
         var (hd, duAn) = LayHopDongVaDuAn(hm.MaHopDong);
@@ -83,11 +86,13 @@ public class ThiCongController
 
     public void SuaHangMuc()
     {
+        HienThiThamChieuHangMuc("Danh sách hạng mục hiện có", baoGomNghiemThu: false);
         string ma = _view.NhapMa("Mã hạng mục cần sửa");
         var hm = _hmRepo.GetById(ma)
             ?? throw new DomainValidationException($"Không tìm thấy hạng mục '{ma}'.");
 
         _view.HienThiChiTietHangMuc(hm);
+        HienThiThamChieuHopDong();
         _view.NhapThongTinSuaHangMuc(hm);
 
         var (hd, duAn) = LayHopDongVaDuAn(hm.MaHopDong);
@@ -109,6 +114,7 @@ public class ThiCongController
 
     public void XoaHangMuc()
     {
+        HienThiThamChieuHangMuc("Danh sách hạng mục hiện có", baoGomNghiemThu: false);
         string ma = _view.NhapMa("Mã hạng mục cần xóa");
         var hm = _hmRepo.GetById(ma)
             ?? throw new DomainValidationException($"Không tìm thấy hạng mục '{ma}'.");
@@ -135,6 +141,7 @@ public class ThiCongController
 
     public void GhiNhatKy()
     {
+        HienThiThamChieuHangMuc("Danh sách hạng mục (kèm thời hạn hợp đồng)", baoGomNghiemThu: false);
         var nk = _view.NhapNhatKyMoi();
 
         var hm = _hmRepo.GetById(nk.MaHangMuc)
@@ -160,6 +167,7 @@ public class ThiCongController
 
     public void XemNhatKyTheoHangMuc()
     {
+        HienThiThamChieuHangMuc("Danh sách hạng mục", baoGomNghiemThu: false);
         string ma = _view.NhapMa("Mã hạng mục");
         var ds = _nkRepo.GetAll()
             .Where(n => string.Equals(n.MaHangMuc, ma, StringComparison.OrdinalIgnoreCase))
@@ -171,6 +179,7 @@ public class ThiCongController
 
     public void LapNghiemThu()
     {
+        HienThiThamChieuHangMuc("Danh sách hạng mục (kèm khối lượng nghiệm thu đạt còn lại)", baoGomNghiemThu: true);
         var nt = _view.NhapNghiemThuMoi();
 
         var hm = _hmRepo.GetById(nt.MaHangMuc)
@@ -219,5 +228,92 @@ public class ThiCongController
         if (duAn.TrangThai is not (TrangThaiDuAn.PheDuyet or TrangThaiDuAn.DangThucHien))
             throw new DuAnKhongHopLeException(
                 $"Dự án đang ở trạng thái {duAn.TrangThai}, không thể phát sinh thi công hoặc nghiệm thu.");
+    }
+
+    private void HienThiThamChieuHopDong()
+    {
+        var allDuAn = _duAnRepo.GetAll().ToDictionary(d => d.Id, StringComparer.OrdinalIgnoreCase);
+        var allHm = _hmRepo.GetAll();
+        var rows = _hdRepo.GetAll()
+            .Select(hd =>
+            {
+                string ttDuAn = allDuAn.TryGetValue(hd.MaDuAn, out var da) ? da.TrangThai.ToString() : "?";
+                decimal daDung = allHm
+                    .Where(h => string.Equals(h.MaHopDong, hd.Id, StringComparison.OrdinalIgnoreCase))
+                    .Sum(h => h.ThanhTien);
+                return new[]
+                {
+                    hd.Id,
+                    hd.MaDuAn,
+                    ttDuAn,
+                    hd.TenHopDong,
+                    $"{hd.GiaTriHopDong:N0}",
+                    $"{hd.GiaTriHopDong - daDung:N0}"
+                };
+            })
+            .ToList();
+        _view.HienThiBangThamChieu(
+            "Danh sách hợp đồng (kèm giá trị còn lại cho hạng mục)",
+            ["Mã HĐ", "Mã DA", "Trạng thái DA", "Tên hợp đồng", "Giá trị HĐ", "Còn lại"],
+            rows);
+    }
+
+    private void HienThiThamChieuHangMuc(string tieuDe, bool baoGomNghiemThu)
+    {
+        var allHd = _hdRepo.GetAll().ToDictionary(h => h.Id, StringComparer.OrdinalIgnoreCase);
+        var allNt = baoGomNghiemThu ? _ntRepo.GetAll() : [];
+
+        if (baoGomNghiemThu)
+        {
+            var rows = _hmRepo.GetAll()
+                .Select(hm =>
+                {
+                    string thoiHan = allHd.TryGetValue(hm.MaHopDong, out var hd)
+                        ? $"{hd.NgayKy:dd/MM/yyyy} - {hd.NgayHetHan:dd/MM/yyyy}"
+                        : "?";
+                    decimal daNtDat = allNt
+                        .Where(x => string.Equals(x.MaHangMuc, hm.Id, StringComparison.OrdinalIgnoreCase)
+                                    && x.KetQua == KetQuaNghiemThu.Dat)
+                        .Sum(x => x.KhoiLuongNT);
+                    return new[]
+                    {
+                        hm.Id,
+                        hm.MaHopDong,
+                        hm.TenHangMuc,
+                        $"{hm.KhoiLuongDuToan:N2}",
+                        $"{daNtDat:N2}",
+                        $"{hm.KhoiLuongDuToan - daNtDat:N2}",
+                        thoiHan
+                    };
+                })
+                .ToList();
+            _view.HienThiBangThamChieu(
+                tieuDe,
+                ["Mã HM", "Mã HĐ", "Tên hạng mục", "KL dự toán", "Đã NT Đạt", "KL còn lại", "Thời hạn HĐ"],
+                rows);
+            return;
+        }
+
+        var basicRows = _hmRepo.GetAll()
+            .Select(hm =>
+            {
+                string thoiHan = allHd.TryGetValue(hm.MaHopDong, out var hd)
+                    ? $"{hd.NgayKy:dd/MM/yyyy} - {hd.NgayHetHan:dd/MM/yyyy}"
+                    : "?";
+                return new[]
+                {
+                    hm.Id,
+                    hm.MaHopDong,
+                    hm.TenHangMuc,
+                    hm.TrangThai.ToString(),
+                    $"{hm.ThanhTien:N0}",
+                    thoiHan
+                };
+            })
+            .ToList();
+        _view.HienThiBangThamChieu(
+            tieuDe,
+            ["Mã HM", "Mã HĐ", "Tên hạng mục", "Trạng thái", "Thành tiền", "Thời hạn HĐ"],
+            basicRows);
     }
 }

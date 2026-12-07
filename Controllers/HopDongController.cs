@@ -56,6 +56,10 @@ public class HopDongController
 
     public void ThemHopDong()
     {
+        HienThiThamChieuDuAn();
+        HienThiThamChieuNhaThau();
+        HienThiThamChieuHopDong("Danh sách hợp đồng hiện có (tránh trùng mã)");
+
         var hd = _view.NhapHopDongMoi();
 
         var duAn = _duAnRepo.GetById(hd.MaDuAn)
@@ -82,11 +86,14 @@ public class HopDongController
 
     public void SuaHopDong()
     {
+        HienThiThamChieuHopDong("Danh sách hợp đồng hiện có");
         string ma = _view.NhapMa("Mã hợp đồng cần sửa");
         var hd = _hdRepo.GetById(ma)
             ?? throw new DomainValidationException($"Không tìm thấy hợp đồng '{ma}'.");
 
         _view.HienThiChiTietHopDong(hd);
+        HienThiThamChieuDuAn();
+        HienThiThamChieuNhaThau();
         _view.NhapThongTinSua(hd);
 
         var duAn = _duAnRepo.GetById(hd.MaDuAn)
@@ -114,6 +121,7 @@ public class HopDongController
 
     public void XoaHopDong()
     {
+        HienThiThamChieuHopDong("Danh sách hợp đồng hiện có");
         string ma = _view.NhapMa("Mã hợp đồng cần xóa");
         var hd = _hdRepo.GetById(ma)
             ?? throw new DomainValidationException($"Không tìm thấy hợp đồng '{ma}'.");
@@ -140,6 +148,7 @@ public class HopDongController
         {
             case 1:
             {
+                HienThiThamChieuHopDong("Danh sách hợp đồng hiện có");
                 string ma = _view.NhapTuKhoa("Mã hợp đồng");
                 ketQua = tatCa.Where(h =>
                     string.Equals(h.Id, ma, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -147,6 +156,7 @@ public class HopDongController
             }
             case 2:
             {
+                HienThiThamChieuDuAn();
                 string maDuAn = _view.NhapTuKhoa("Mã dự án");
                 ketQua = tatCa.Where(h =>
                     string.Equals(h.MaDuAn, maDuAn, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -154,6 +164,7 @@ public class HopDongController
             }
             default:
             {
+                HienThiThamChieuNhaThau();
                 string maNhaThau = _view.NhapTuKhoa("Mã nhà thầu");
                 ketQua = tatCa.Where(h =>
                     string.Equals(h.MaNhaThau, maNhaThau, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -181,5 +192,57 @@ public class HopDongController
         }
 
         _view.HienThiDanhSachCanhBao(canhBao, homNay);
+    }
+
+    private void HienThiThamChieuDuAn()
+    {
+        var allHd = _hdRepo.GetAll();
+        var rows = _duAnRepo.GetAll()
+            .Select(d =>
+            {
+                decimal daKy = allHd
+                    .Where(h => string.Equals(h.MaDuAn, d.Id, StringComparison.OrdinalIgnoreCase))
+                    .Sum(h => h.GiaTriHopDong);
+                return new[]
+                {
+                    d.Id,
+                    d.TenDuAn,
+                    d.TrangThai.ToString(),
+                    $"{d.TongVonDuToan:N0}",
+                    $"{d.TongVonDuToan - daKy:N0}"
+                };
+            })
+            .ToList();
+        _view.HienThiBangThamChieu(
+            "Danh sách dự án (kèm hạn mức còn lại có thể ký HĐ)",
+            ["Mã DA", "Tên dự án", "Trạng thái", "Tổng vốn", "Còn lại"],
+            rows);
+    }
+
+    private void HienThiThamChieuNhaThau()
+    {
+        var rows = _ntRepo.GetAll()
+            .Select(n => new[] { n.Id, n.TenDoiTac, n.LinhVuc })
+            .ToList();
+        _view.HienThiBangThamChieu("Danh sách nhà thầu", ["Mã NT", "Tên nhà thầu", "Lĩnh vực"], rows);
+    }
+
+    private void HienThiThamChieuHopDong(string tieuDe)
+    {
+        var rows = _hdRepo.GetAll()
+            .Select(h => new[]
+            {
+                h.Id,
+                h.MaDuAn,
+                h.MaNhaThau,
+                h.TenHopDong,
+                $"{h.GiaTriHopDong:N0}",
+                $"{h.NgayKy:dd/MM/yyyy} - {h.NgayHetHan:dd/MM/yyyy}"
+            })
+            .ToList();
+        _view.HienThiBangThamChieu(
+            tieuDe,
+            ["Mã HĐ", "Mã DA", "Mã NT", "Tên hợp đồng", "Giá trị", "Thời hạn"],
+            rows);
     }
 }

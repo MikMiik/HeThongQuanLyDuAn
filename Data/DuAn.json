@@ -5,7 +5,7 @@
     "NgayBatDau": "2025-01-01T00:00:00",
     "NgayKetThuc": "2026-12-31T00:00:00",
     "DiaDiem": "Thanh Xuân - Hoàng Mai, Hà Nội",
-    "TrangThai": "DangThucHien",
+    "TrangThai": "HoanThanh",
     "TongVonDuToan": 50000000000,
     "MaChuDauTu": "CDT01",
     "MaPhong": "PB01"
@@ -20,5 +20,16 @@
     "TongVonDuToan": 25000000000,
     "MaChuDauTu": "CDT02",
     "MaPhong": "PB02"
+  },
+  {
+    "Id": "DA03",
+    "TenDuAn": "Dự án ma",
+    "NgayBatDau": "2026-12-10T00:00:00",
+    "NgayKetThuc": "2027-12-10T00:00:00",
+    "DiaDiem": "Hà Nội",
+    "TrangThai": "PheDuyet",
+    "TongVonDuToan": 20000000000,
+    "MaChuDauTu": "CDT01",
+    "MaPhong": "PB01"
   }
 ]
