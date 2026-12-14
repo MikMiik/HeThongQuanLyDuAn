@@ -97,7 +97,12 @@ public class NhanSuController
                         if (_tvRepo.GetAll().Any(t =>
                                 string.Equals(t.MaPhongBan, ma, StringComparison.OrdinalIgnoreCase)))
                             throw new DomainValidationException(
-                                "Không thể xóa phòng ban vì vẫn còn thành viên trực thuộc.");
+                                "Không thể xóa phòng ban vì vẫn còn thành viên trực thuộc (RB-7).");
+
+                        if (_duAnRepo.GetAll().Any(d =>
+                                string.Equals(d.MaPhong, ma, StringComparison.OrdinalIgnoreCase)))
+                            throw new DomainValidationException(
+                                "Không thể xóa phòng ban vì vẫn còn dự án trực thuộc (RB-7).");
 
                     
 
@@ -174,7 +179,12 @@ public class NhanSuController
                         if (_pbDuAnRepo.GetAll().Any(p =>
                                 string.Equals(p.MaThanhVien, ma, StringComparison.OrdinalIgnoreCase)))
                             throw new DomainValidationException(
-                                "Không thể xóa thành viên vì vẫn còn bản ghi phân bổ vào dự án.");
+                                "Không thể xóa thành viên vì vẫn còn bản ghi phân bổ vào dự án (RB-7).");
+
+                        if (_pbRepo.GetAll().Any(pb =>
+                                string.Equals(pb.TruongPhongId, ma, StringComparison.OrdinalIgnoreCase)))
+                            throw new DomainValidationException(
+                                "Không thể xóa thành viên vì đang giữ chức vụ trưởng phòng (RB-7).");
 
                         if (!_tvRepo.Delete(ma))
                             throw new DomainValidationException($"Không tìm thấy thành viên '{ma}'.");

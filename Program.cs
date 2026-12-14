@@ -58,13 +58,13 @@ var baoCaoService = new BaoCaoService(
     giaiNganRepo);
 
 var duAnCtrl = new DuAnController(
-    new DuAnView(), duAnRepo, chuDauTuRepo, nhaThauRepo, phongBanRepo, phanBoRepo);
+    new DuAnView(), duAnRepo, chuDauTuRepo, nhaThauRepo, phongBanRepo, phanBoRepo, hopDongRepo, keHoachVonRepo);
 
 var nhanSuCtrl = new NhanSuController(
     new NhanSuView(), phongBanRepo, thanhVienRepo, phanBoRepo, duAnRepo);
 
 var hopDongCtrl = new HopDongController(
-    new HopDongView(), hopDongRepo, duAnRepo, nhaThauRepo);
+    new HopDongView(), hopDongRepo, duAnRepo, nhaThauRepo, hangMucRepo, giaiNganRepo);
 
 var thiCongCtrl = new ThiCongController(
     new ThiCongView(), hangMucRepo, nhatKyRepo, nghiemThuRepo, hopDongRepo, duAnRepo);

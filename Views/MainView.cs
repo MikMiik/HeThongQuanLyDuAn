@@ -46,9 +46,10 @@ public class MainView : BaseConsoleView
                 Console.WriteLine("1. Quản lý dự án & đối tác (Chủ đầu tư, Nhà thầu)");
                 Console.WriteLine("2. Quản lý hợp đồng");
                 Console.WriteLine("3. Lập kế hoạch vốn năm");
-                Console.WriteLine("4. Sửa / xóa kế hoạch vốn năm");
-                Console.WriteLine("5. Báo cáo & thống kê");
-                Console.WriteLine("6. Đổi vai trò");
+                Console.WriteLine("4. Sửa kế hoạch vốn năm");
+                Console.WriteLine("5. Xóa kế hoạch vốn năm");
+                Console.WriteLine("6. Báo cáo & thống kê");
+                Console.WriteLine("7. Đổi vai trò");
                 Console.WriteLine("0. Thoát chương trình");
                 break;
 
@@ -80,7 +81,7 @@ public class MainView : BaseConsoleView
     public int ChonChucNang(VaiTroHeThong vaiTro) => vaiTro switch
     {
         VaiTroHeThong.LanhDao => ReadMenuChoice(0, 4),
-        VaiTroHeThong.TruongPhong => ReadMenuChoice(0, 6),
+        VaiTroHeThong.TruongPhong => ReadMenuChoice(0, 7),
         VaiTroHeThong.CanBoDuAn => ReadMenuChoice(0, 7),
         VaiTroHeThong.ThanhVien => ReadMenuChoice(0, 4),
         _ => 0

@@ -81,11 +81,10 @@ public class MainController
                     case 1: _duAnCtrl.XuLyMenu(); break;
                     case 2: _hopDongCtrl.XuLyMenu(); break;
                     case 3: ThucThiAnToan(_taiChinhCtrl.LapKeHoachVon); break;
-                    case 4:
-                        ThucThiAnToan(_taiChinhCtrl.SuaKeHoachVon);
-                        break;
-                    case 5: _baoCaoCtrl.XuLyMenu(); break;
-                    case 6: return false;
+                    case 4: ThucThiAnToan(_taiChinhCtrl.SuaKeHoachVon); break;
+                    case 5: ThucThiAnToan(_taiChinhCtrl.XoaKeHoachVon); break;
+                    case 6: _baoCaoCtrl.XuLyMenu(); break;
+                    case 7: return false;
                 }
                 break;
 

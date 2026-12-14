@@ -14,12 +14,11 @@ public class DuAnView : BaseConsoleView
         Console.WriteLine("3. Sửa dự án");
         Console.WriteLine("4. Xóa dự án");
         Console.WriteLine("5. Tìm kiếm dự án");
-        Console.WriteLine("6. Phê duyệt / chuyển trạng thái dự án");
-        Console.WriteLine("7. Xem danh sách dự án");
+        Console.WriteLine("6. Xem danh sách dự án");
         Console.WriteLine("0. Quay lại");
     }
 
-    public int ChonChucNang() => ReadMenuChoice(0, 7);
+    public int ChonChucNang() => ReadMenuChoice(0, 6);
 
     public void ShowDoiTacMenu()
     {

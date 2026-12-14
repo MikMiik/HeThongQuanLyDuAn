@@ -12,17 +12,23 @@ public class HopDongController
     private readonly IRepository<HopDong> _hdRepo;
     private readonly IRepository<DuAn> _duAnRepo;
     private readonly IRepository<NhaThau> _ntRepo;
+    private readonly IRepository<HangMuc> _hmRepo;
+    private readonly IRepository<GiaiNgan> _gnRepo;
 
     public HopDongController(
         HopDongView view,
         IRepository<HopDong> hdRepo,
         IRepository<DuAn> duAnRepo,
-        IRepository<NhaThau> ntRepo)
+        IRepository<NhaThau> ntRepo,
+        IRepository<HangMuc> hmRepo,
+        IRepository<GiaiNgan> gnRepo)
     {
         _view = view;
         _hdRepo = hdRepo;
         _duAnRepo = duAnRepo;
         _ntRepo = ntRepo;
+        _hmRepo = hmRepo;
+        _gnRepo = gnRepo;
     }
 
     public void XuLyMenu()
@@ -125,6 +131,14 @@ public class HopDongController
         string ma = _view.NhapMa("Mã hợp đồng cần xóa");
         var hd = _hdRepo.GetById(ma)
             ?? throw new DomainValidationException($"Không tìm thấy hợp đồng '{ma}'.");
+
+        if (_hmRepo.GetAll().Any(h => string.Equals(h.MaHopDong, hd.Id, StringComparison.OrdinalIgnoreCase)))
+            throw new DomainValidationException(
+                "Không thể xóa hợp đồng vì vẫn còn hạng mục thi công tham chiếu (RB-7).");
+
+        if (_gnRepo.GetAll().Any(g => string.Equals(g.MaHopDong, hd.Id, StringComparison.OrdinalIgnoreCase)))
+            throw new DomainValidationException(
+                "Không thể xóa hợp đồng vì vẫn còn đợt giải ngân tham chiếu (RB-7).");
 
         if (!_view.XacNhan($"Xóa hợp đồng '{hd.TenHopDong}'?"))
         {

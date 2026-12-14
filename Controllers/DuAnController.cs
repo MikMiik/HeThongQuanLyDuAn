@@ -27,6 +27,8 @@ public class DuAnController
     private readonly IRepository<NhaThau> _ntRepo;
     private readonly IRepository<PhongBan> _pbRepo;
     private readonly IRepository<PhanBo> _phanBoRepo;
+    private readonly IRepository<HopDong> _hdRepo;
+    private readonly IRepository<KeHoachVon> _khvRepo;
 
     public DuAnController(
         DuAnView view,
@@ -34,7 +36,9 @@ public class DuAnController
         IRepository<ChuDauTu> cdtRepo,
         IRepository<NhaThau> ntRepo,
         IRepository<PhongBan> pbRepo,
-        IRepository<PhanBo> phanBoRepo)
+        IRepository<PhanBo> phanBoRepo,
+        IRepository<HopDong> hdRepo,
+        IRepository<KeHoachVon> khvRepo)
     {
         _view = view;
         _duAnRepo = duAnRepo;
@@ -42,6 +46,8 @@ public class DuAnController
         _ntRepo = ntRepo;
         _pbRepo = pbRepo;
         _phanBoRepo = phanBoRepo;
+        _hdRepo = hdRepo;
+        _khvRepo = khvRepo;
     }
 
 
@@ -60,8 +66,7 @@ public class DuAnController
                 case 3: ThucHien(SuaDuAn); break;
                 case 4: ThucHien(XoaDuAn); break;
                 case 5: ThucHien(TimKiemDuAn); break;
-                case 6: ThucHien(PheDuyetDuAn); break;
-                case 7: ThucHien(XemDanhSach); break;
+                case 6: ThucHien(XemDanhSach); break;
             }
         }
     }
@@ -120,6 +125,14 @@ public class DuAnController
     {
         HienThiThamChieuDuAn("Danh sách dự án hiện có");
         var duAn = LayDuAn(_view.NhapMa("Mã dự án cần xóa"));
+
+        if (_hdRepo.GetAll().Any(h => SameId(h.MaDuAn, duAn.Id)))
+            throw new DomainValidationException(
+                "Không thể xóa dự án vì vẫn còn hợp đồng tham chiếu (RB-7).");
+
+        if (_khvRepo.GetAll().Any(k => SameId(k.MaDuAn, duAn.Id)))
+            throw new DomainValidationException(
+                "Không thể xóa dự án vì vẫn còn kế hoạch vốn tham chiếu (RB-7).");
 
         if (_phanBoRepo.GetAll().Any(p => SameId(p.MaDuAn, duAn.Id)))
             throw new DomainValidationException(
@@ -254,6 +267,9 @@ public class DuAnController
         HienThiThamChieuNhaThau();
         string ma = _view.NhapMa("Mã nhà thầu cần xóa");
 
+        if (_hdRepo.GetAll().Any(h => SameId(h.MaNhaThau, ma)))
+            throw new DomainValidationException(
+                "Không thể xóa nhà thầu vì vẫn còn hợp đồng tham chiếu (RB-7).");
 
         if (!_ntRepo.Delete(ma))
             throw new DomainValidationException($"Không tìm thấy nhà thầu có mã '{ma}'.");
